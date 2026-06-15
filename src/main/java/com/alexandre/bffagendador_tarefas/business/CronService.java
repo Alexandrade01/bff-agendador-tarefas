@@ -3,6 +3,7 @@ package com.alexandre.bffagendador_tarefas.business;
 import com.alexandre.bffagendador_tarefas.business.dto.in.LoginRequestDTO;
 import com.alexandre.bffagendador_tarefas.business.dto.out.TarefasDTOResponse;
 import com.alexandre.bffagendador_tarefas.business.enums.StatusNotificacaoEnum;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,29 @@ public class CronService {
 
     @Value("${usuario.senha}")
     private String senha;
+
+    @PostConstruct
+    public void inicializaUsuarioAdmin() {
+        int tentativas = 5;
+        for (int i = 0; i < tentativas; i++) {
+            try {
+                log.info("Tentativa {} - Verificando se o usuário admin existe...", i+1);
+                usuarioService.validaOuCriaUsuario(email, senha);
+                log.info("Usuário admin validado com sucesso!");
+                return;
+            } catch (Exception e) {
+                log.warn("Tentativa {} falhou: {}", i+1, e.getMessage());
+                if (i < tentativas - 1) {
+                    try {
+                        Thread.sleep(5000); // Espera 5 segundos
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            }
+        }
+        log.error("Não foi possível validar/criar usuário admin após {} tentativas", tentativas);
+    }
 
     //https://crontab.cronhub.io/
     @Scheduled(cron = "${cron.horario}")

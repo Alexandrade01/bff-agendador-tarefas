@@ -9,12 +9,14 @@ import com.alexandre.bffagendador_tarefas.business.dto.out.TelefoneDTOResponse;
 import com.alexandre.bffagendador_tarefas.business.dto.out.UsuarioDTOResponse;
 import com.alexandre.bffagendador_tarefas.infrastructure.client.UsuarioClient;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UsuarioService {
 
     private final UsuarioClient client;
@@ -87,5 +89,37 @@ public class UsuarioService {
     public void deleteByTelefone(Long telefoneId,String token) {
 
        client.exclusaoDeTelefone(telefoneId,token);
+    }
+
+    public UsuarioDTOResponse validaOuCriaUsuario(String email, String senha) {
+        try {
+            // Tenta fazer login para verificar se o usuário existe
+            LoginRequestDTO loginDTO = LoginRequestDTO.builder()
+                    .email(email)
+                    .senha(senha)
+                    .build();
+
+            String token = client.login(loginDTO);
+
+            // Se chegou aqui, o usuário existe e as credenciais estão corretas
+            log.info("Usuário {} já existe e foi autenticado com sucesso", email);
+            return client.getUsuarioPorEmail(email, token);
+
+        } catch (Exception e) {
+            // Se deu erro (401 - Unauthorized), o usuário não existe ou a senha está incorreta
+            log.warn("Usuário {} não encontrado ou senha incorreta. Criando novo usuário...", email);
+
+            // Cria o novo usuário
+            UsuarioDTORequest novoUsuario = UsuarioDTORequest.builder()
+                    .nome("Administrador do Sistema")
+                    .email(email)
+                    .senha(senha)
+                    .build();
+
+            UsuarioDTOResponse usuarioCriado = client.salvaUsuario(novoUsuario);
+            log.info("Usuário {} criado com sucesso", email);
+
+            return usuarioCriado;
+        }
     }
 }
