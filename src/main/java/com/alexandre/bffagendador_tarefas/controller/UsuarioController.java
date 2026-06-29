@@ -11,7 +11,10 @@ import com.alexandre.bffagendador_tarefas.business.dto.out.TelefoneDTOResponse;
 import com.alexandre.bffagendador_tarefas.business.dto.out.UsuarioDTOResponse;
 import com.alexandre.bffagendador_tarefas.infrastructure.security.SecurityConfig;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -64,7 +67,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "401", description = "Credenciais invalidas")
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     public ResponseEntity<EnderecoDTOResponse> cadastraEndereco(@RequestBody EnderecoDTORequest dto,
-                                                                @RequestHeader(name = "Authorization",required = false) String token) {
+                                                                @RequestHeader(name = "Authorization", required = false) String token) {
         return ResponseEntity.ok(usuarioService.cadastroDeEndereco(dto, token));
     }
 
@@ -76,7 +79,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "401", description = "Credenciais invalidas")
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     public ResponseEntity<TelefoneDTOResponse> cadastraTelefone(@RequestBody TelefoneDTORequest dto,
-                                                                @RequestHeader(name = "Authorization",required = false) String token) {
+                                                                @RequestHeader(name = "Authorization", required = false) String token) {
         return ResponseEntity.ok(usuarioService.cadastroDeTelefone(token, dto));
     }
 
@@ -89,7 +92,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "403", description = "Usuario não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     public ResponseEntity<UsuarioDTOResponse> getUsuarioPorEmail(@RequestParam String email,
-                                                                 @RequestHeader(name = "Authorization",required = false) String token) {
+                                                                 @RequestHeader(name = "Authorization", required = false) String token) {
 
         return ResponseEntity.ok(usuarioService.buscaUsuarioPorEmail(email, token));
 
@@ -102,7 +105,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "200", description = "Usuários cadastrados")
     @ApiResponse(responseCode = "401", description = "Credenciais invalidas")
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
-    public ResponseEntity<List<UsuarioDTOResponse>> findAllUsuario(@RequestHeader(name = "Authorization",required = false) String token) {
+    public ResponseEntity<List<UsuarioDTOResponse>> findAllUsuario(@RequestHeader(name = "Authorization", required = false) String token) {
 
         return ResponseEntity.ok(usuarioService.findAllUsuarios(token));
     }
@@ -116,7 +119,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "403", description = "Usuario não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     public ResponseEntity<UsuarioDTOResponse> atualizaDadosUsuario(@RequestBody UsuarioDTORequest dto,
-                                                                   @RequestHeader(name = "Authorization",required = false) String token) {
+                                                                   @RequestHeader(name = "Authorization", required = false) String token) {
 
         return ResponseEntity.ok(usuarioService.atualizaDadosUsuario(dto, token));
 
@@ -132,7 +135,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     public ResponseEntity<EnderecoDTOResponse> atualizaEndereco(@RequestBody EnderecoDTORequest enderecoDTO,
                                                                 @RequestParam("id") Long id,
-                                                                @RequestHeader(name = "Authorization",required = false) String token) {
+                                                                @RequestHeader(name = "Authorization", required = false) String token) {
 
         return ResponseEntity.ok(usuarioService.atualizaEndereco(id, enderecoDTO, token));
 
@@ -148,7 +151,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     public ResponseEntity<TelefoneDTOResponse> atualizaTelefone(@RequestBody TelefoneDTORequest telefoneDto,
                                                                 @RequestParam("id") Long id,
-                                                                @RequestHeader(name = "Authorization",required = false) String token) {
+                                                                @RequestHeader(name = "Authorization", required = false) String token) {
 
         return ResponseEntity.ok(usuarioService.atualizaTelefone(id, telefoneDto, token));
 
@@ -163,7 +166,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "403", description = "Usuario não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     public ResponseEntity<String> deleteusuarioPorEmail(@PathVariable String email,
-                                                        @RequestHeader(name = "Authorization",required = false) String token) {
+                                                        @RequestHeader(name = "Authorization", required = false) String token) {
 
         usuarioService.deleteByEmail(email, token);
 
@@ -180,7 +183,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "403", description = "Endereço não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro de servidor")
     public ResponseEntity<String> exclusaoDeEndereco(@PathVariable Long enderecoId,
-                                                     @RequestHeader(name = "Authorization",required = false) String token) {
+                                                     @RequestHeader(name = "Authorization", required = false) String token) {
 
 
         usuarioService.deleteByEndereco(enderecoId, token);
@@ -189,15 +192,32 @@ public class UsuarioController {
     }
 
     @DeleteMapping("deleteByTelefone/{telefoneId}")
-    //Operation - descrição da função do nosso metodo
-    @Operation(summary = "Deleta telefone", description = "Deleta telefone pelo id do telefone")
-    //Api Response - identifica os status code
-    @ApiResponse(responseCode = "200", description = "Deletado com sucesso")
-    @ApiResponse(responseCode = "401", description = "Credenciais invalidas")
-    @ApiResponse(responseCode = "403", description = "Telefone não encontrado")
-    @ApiResponse(responseCode = "500", description = "Erro de servidor")
-    public ResponseEntity<String> exclusaoDeTelefone(@PathVariable Long telefoneId,
-                                                     @RequestHeader(name = "Authorization",required = false) String token) {
+    @Operation(
+            summary = "Excluir telefone por ID",
+            description = "Remove permanentemente um telefone específico do usuário através do ID do telefone"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Telefone excluído com sucesso",
+                    content = @Content(mediaType = "text/plain")
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Telefone não encontrado para o ID informado",
+                    content = @Content(mediaType = "application/json")
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Erro interno do servidor",
+                    content = @Content(mediaType = "application/json")
+            )
+    })
+    public ResponseEntity<String> exclusaoDeTelefone(
+            @Parameter(description = "ID único do telefone a ser excluído", required = true, example = "1")
+            @PathVariable Long telefoneId,
+            @Parameter(description = "Token JWT de autenticação (opcional)", example = "Bearer eyJhbGc...")
+            @RequestHeader(name = "Authorization", required = false) String token) {
 
 
         usuarioService.deleteByTelefone(telefoneId, token);
