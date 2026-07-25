@@ -8,7 +8,9 @@ import com.alexandre.bffagendador_tarefas.business.dto.in.UsuarioDTORequest;
 import com.alexandre.bffagendador_tarefas.business.dto.out.EnderecoDTOResponse;
 import com.alexandre.bffagendador_tarefas.business.dto.out.TelefoneDTOResponse;
 import com.alexandre.bffagendador_tarefas.business.dto.out.UsuarioDTOResponse;
+import com.alexandre.bffagendador_tarefas.business.dto.out.ViaCepDTOResponse;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,8 +19,8 @@ import java.util.List;
 public interface UsuarioClient {
 
     @GetMapping("getByEmail")
-    UsuarioDTOResponse getUsuarioPorEmail(@RequestParam String email,
-                                          @RequestHeader("Authorization") String token);
+    UsuarioDTOResponse getUsuarioPorEmail(@RequestParam String email, @RequestHeader("Authorization") String token);
+
     @PostMapping
     UsuarioDTOResponse salvaUsuario(@RequestBody UsuarioDTORequest usuarioDTO);
 
@@ -26,41 +28,33 @@ public interface UsuarioClient {
     String login(@RequestBody LoginRequestDTO usuarioDTO);
 
     @PostMapping("/endereco")
-    EnderecoDTOResponse cadastraEndereco(@RequestBody EnderecoDTORequest dto,
-                                         @RequestHeader("Authorization") String token);
+    EnderecoDTOResponse cadastraEndereco(@RequestBody EnderecoDTORequest dto, @RequestHeader("Authorization") String token);
 
     @PostMapping("/telefone")
-    TelefoneDTOResponse cadastraTelefone(@RequestBody TelefoneDTORequest dto,
-                                         @RequestHeader("Authorization") String token);
-
+    TelefoneDTOResponse cadastraTelefone(@RequestBody TelefoneDTORequest dto, @RequestHeader("Authorization") String token);
 
 
     @GetMapping("findAll")
     List<UsuarioDTOResponse> findAllUsuario(@RequestHeader("Authorization") String token);
 
     @PutMapping
-    UsuarioDTOResponse atualizaDadosUsuario(@RequestBody UsuarioDTORequest dto,
-                                            @RequestHeader("Authorization") String token);
+    UsuarioDTOResponse atualizaDadosUsuario(@RequestBody UsuarioDTORequest dto, @RequestHeader("Authorization") String token);
 
     @PutMapping("/endereco")
-    EnderecoDTOResponse atualizaEndereco(@RequestBody EnderecoDTORequest enderecoDTO,
-                                         @RequestParam("id") Long id,
-                                         @RequestHeader("Authorization") String token);
+    EnderecoDTOResponse atualizaEndereco(@RequestBody EnderecoDTORequest enderecoDTO, @RequestParam("id") Long id, @RequestHeader("Authorization") String token);
 
     @PutMapping("/telefone")
-    TelefoneDTOResponse atualizaTelefone(@RequestBody TelefoneDTORequest telefoneDto,
-                                         @RequestParam("id") Long id,
-                                         @RequestHeader("Authorization") String token);
+    TelefoneDTOResponse atualizaTelefone(@RequestBody TelefoneDTORequest telefoneDto, @RequestParam("id") Long id, @RequestHeader("Authorization") String token);
 
     @DeleteMapping("/deleteByEmail/{email}")
-    void deleteusuarioPorEmail(@PathVariable String email,
-                                                 @RequestHeader("Authorization") String token);
+    void deleteusuarioPorEmail(@PathVariable String email, @RequestHeader("Authorization") String token);
 
     @DeleteMapping("/deleteByEndereco/{enderecoId}")
-    void exclusaoDeEndereco(@PathVariable Long enderecoId,
-                                              @RequestHeader("Authorization") String token);
+    void exclusaoDeEndereco(@PathVariable Long enderecoId, @RequestHeader("Authorization") String token);
 
     @DeleteMapping("/deleteByTelefone/{telefoneId}")
-    void exclusaoDeTelefone(@PathVariable Long telefoneId,
-                                              @RequestHeader("Authorization") String token);
+    void exclusaoDeTelefone(@PathVariable Long telefoneId, @RequestHeader("Authorization") String token);
+
+    @GetMapping("/endereco/{cep}")
+    public ViaCepDTOResponse buscarDadosCEP(@PathVariable("cep") String cep);
 }

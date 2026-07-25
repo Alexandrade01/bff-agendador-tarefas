@@ -2,6 +2,7 @@ package com.alexandre.bffagendador_tarefas.infrastructure.client.config;
 
 import com.alexandre.bffagendador_tarefas.infrastructure.exception.BusinessException;
 import com.alexandre.bffagendador_tarefas.infrastructure.exception.ConflictException;
+import com.alexandre.bffagendador_tarefas.infrastructure.exception.IllegalArgumentException;
 import com.alexandre.bffagendador_tarefas.infrastructure.exception.ResourceNotFoundException;
 import com.alexandre.bffagendador_tarefas.infrastructure.exception.UnauthorizedException;
 import feign.Response;
