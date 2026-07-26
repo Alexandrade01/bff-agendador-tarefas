@@ -7,6 +7,7 @@ import com.alexandre.bffagendador_tarefas.business.dto.in.UsuarioDTORequest;
 import com.alexandre.bffagendador_tarefas.business.dto.out.EnderecoDTOResponse;
 import com.alexandre.bffagendador_tarefas.business.dto.out.TelefoneDTOResponse;
 import com.alexandre.bffagendador_tarefas.business.dto.out.UsuarioDTOResponse;
+import com.alexandre.bffagendador_tarefas.business.dto.out.ViaCepDTOResponse;
 import com.alexandre.bffagendador_tarefas.infrastructure.client.UsuarioClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -121,5 +122,10 @@ public class UsuarioService {
 
             return usuarioCriado;
         }
+    }
+
+    public ViaCepDTOResponse buscarEnderecoPorCEP(String cep){
+
+        return client.buscarDadosCEP(cep);
     }
 }

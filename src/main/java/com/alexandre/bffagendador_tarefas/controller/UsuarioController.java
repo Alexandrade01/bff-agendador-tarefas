@@ -9,6 +9,7 @@ import com.alexandre.bffagendador_tarefas.business.dto.in.UsuarioDTORequest;
 import com.alexandre.bffagendador_tarefas.business.dto.out.EnderecoDTOResponse;
 import com.alexandre.bffagendador_tarefas.business.dto.out.TelefoneDTOResponse;
 import com.alexandre.bffagendador_tarefas.business.dto.out.UsuarioDTOResponse;
+import com.alexandre.bffagendador_tarefas.business.dto.out.ViaCepDTOResponse;
 import com.alexandre.bffagendador_tarefas.infrastructure.security.SecurityConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -223,6 +224,35 @@ public class UsuarioController {
         usuarioService.deleteByTelefone(telefoneId, token);
 
         return ResponseEntity.ok().body("Telefone deletado !");
+    }
+
+    @Operation(
+            summary = "Buscar endereço via CEP",
+            description = "Busca todos os dados de um endereço a partir da API viacep"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "OK",
+                    content = @Content(mediaType = "text/plain")
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "CEP Inválido",
+                    content = @Content(mediaType = "application/json")
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Erro servidor",
+                    content = @Content(mediaType = "application/json")
+            )
+    })
+    @GetMapping("/endereco/{cep}")
+    public ResponseEntity<ViaCepDTOResponse> buscarCEP(
+            @Parameter(description = "Busca endereço a partir do CEP", required = true, example = "09900900")
+            @PathVariable String cep) {
+
+        return ResponseEntity.ok().body(usuarioService.buscarEnderecoPorCEP(cep));
     }
 
 }
